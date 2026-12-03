@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Smoke test CLIs
+        run: |
+          python3 vram_preflight.py --model wan2.1-14b --precision fp8 --width 1280 --height 720 --frames 81 --tiled-vae
+          python3 wan2_api_client.py --prompt "Smoke test prompt" --dry-run > /dev/null
+          bash -n setup_wan2.sh
